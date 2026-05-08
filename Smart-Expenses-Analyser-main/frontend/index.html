@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Expense Analyzer — AI-Powered Finance</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0f1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --card-glow: rgba(0,229,255,0.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  h1,h2,h3,h4{font-family:'Syne',sans-serif}
+
+  /* ── NAV ── */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,15,26,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 2rem}
+  .nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.25rem;color:var(--accent);letter-spacing:-0.5px}
+  .logo span{color:var(--text)}
+  .nav-links{display:flex;gap:2rem;list-style:none}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:.9rem;transition:color .2s}
+  .nav-links a:hover{color:var(--accent)}
+  .nav-cta{background:var(--accent);color:#000;font-weight:700;font-size:.85rem;padding:.5rem 1.25rem;border-radius:8px;border:none;cursor:pointer;transition:opacity .2s;font-family:'Syne',sans-serif}
+  .nav-cta:hover{opacity:.85}
+
+  /* ── HERO ── */
+  .hero{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 2rem 2rem;position:relative;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 20%, rgba(0,229,255,.08) 0%, transparent 60%), radial-gradient(ellipse 50% 50% at 80% 70%, rgba(124,58,237,.07) 0%, transparent 60%)}
+  .grid-pattern{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px, transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:.4}
+  .hero-content{position:relative;text-align:center;max-width:780px}
+  .hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.25);border-radius:100px;padding:.35rem 1rem;font-size:.8rem;color:var(--accent);margin-bottom:2rem;font-weight:500}
+  .badge-dot{width:7px;height:7px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+  .hero h1{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:800;line-height:1.05;letter-spacing:-2px;margin-bottom:1.5rem}
+  .hero h1 .hi{color:var(--accent)}
+  .hero p{font-size:1.15rem;color:var(--muted);max-width:560px;margin:0 auto 2.5rem;line-height:1.7}
+  .hero-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+  .btn-primary{background:var(--accent);color:#000;font-weight:700;font-family:'Syne',sans-serif;padding:.85rem 2rem;border-radius:10px;border:none;cursor:pointer;font-size:1rem;transition:all .2s}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(0,229,255,.35)}
+  .btn-ghost{background:transparent;color:var(--text);font-weight:600;font-family:'Syne',sans-serif;padding:.85rem 2rem;border-radius:10px;border:1px solid var(--border);cursor:pointer;font-size:1rem;transition:all .2s}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .hero-stats{display:flex;gap:3rem;justify-content:center;margin-top:4rem;flex-wrap:wrap}
+  .stat-item{text-align:center}
+  .stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent)}
+  .stat-label{font-size:.8rem;color:var(--muted);margin-top:.2rem}
+
+  /* ── SECTIONS ── */
+  section{padding:5rem 2rem}
+  .container{max-width:1200px;margin:0 auto}
+  .section-tag{font-size:.8rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:2px;margin-bottom:.75rem}
+  .section-title{font-size:clamp(1.75rem,3.5vw,2.5rem);font-weight:800;letter-spacing:-1px;margin-bottom:1rem}
+  .section-sub{color:var(--muted);font-size:1rem;line-height:1.7;max-width:560px}
+
+  /* ── PROBLEM ── */
+  .problem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;margin-top:3rem}
+  .problem-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;position:relative;overflow:hidden;transition:border-color .3s}
+  .problem-card:hover{border-color:var(--accent)}
+  .problem-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .3s}
+  .problem-card:hover::before{opacity:1}
+  .problem-icon{font-size:2rem;margin-bottom:1rem}
+  .problem-card h3{font-size:1.1rem;margin-bottom:.75rem;font-weight:700}
+  .problem-card p{color:var(--muted);font-size:.9rem;line-height:1.6}
+  .big-stat{font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;color:var(--accent);display:block;margin-top:.5rem}
+
+  /* ── DASHBOARD ── */
+  .dashboard-section{background:var(--surface)}
+  .dashboard-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:gap}
+  .tab-bar{display:flex;gap:.5rem;background:var(--bg);border-radius:10px;padding:.35rem}
+  .tab{padding:.45rem 1rem;border-radius:7px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;border:none;background:transparent;color:var(--muted);font-family:'Syne',sans-serif}
+  .tab.active{background:var(--accent);color:#000}
+  .dashboard-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem}
+  @media(max-width:900px){.dashboard-grid{grid-template-columns:1fr}}
+  .chart-card{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:1.5rem}
+  .chart-card h3{font-size:1rem;margin-bottom:1.25rem;font-weight:700}
+  .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+  .kpi{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+  .kpi-label{font-size:.75rem;color:var(--muted);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.5px}
+  .kpi-val{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800}
+  .kpi-change{font-size:.75rem;margin-top:.25rem}
+  .kpi-change.up{color:var(--accent3)}
+  .kpi-change.down{color:var(--danger)}
+  .transaction-list{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:1.5rem;max-height:420px;overflow-y:auto}
+  .txn-item{display:flex;align-items:center;gap:1rem;padding:.85rem 0;border-bottom:1px solid var(--border)}
+  .txn-item:last-child{border-bottom:none}
+  .txn-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0}
+  .txn-info{flex:1;min-width:0}
+  .txn-name{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .txn-cat{font-size:.75rem;color:var(--muted)}
+  .txn-amt{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700}
+  .txn-amt.debit{color:var(--danger)}
+  .txn-amt.credit{color:var(--accent3)}
+  .cat-badge{display:inline-block;padding:.2rem .6rem;border-radius:100px;font-size:.7rem;font-weight:600;margin-top:.2rem}
+
+  /* ── ADD EXPENSE ── */
+  .add-section{background:var(--bg)}
+  .add-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2rem;max-width:680px}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+  @media(max-width:600px){.form-row{grid-template-columns:1fr}}
+  .form-group{display:flex;flex-direction:column;gap:.5rem}
+  label{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  input,select,textarea{background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;padding:.75rem 1rem;width:100%;transition:border-color .2s;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  select option{background:var(--surface)}
+  .add-btn{background:var(--accent);color:#000;font-weight:700;font-family:'Syne',sans-serif;padding:.85rem 2rem;border-radius:10px;border:none;cursor:pointer;font-size:1rem;width:100%;margin-top:.5rem;transition:all .2s}
+  .add-btn:hover{opacity:.85;transform:translateY(-1px)}
+
+  /* ── AI CHAT ── */
+  .ai-section{background:var(--surface)}
+  .chat-container{background:var(--bg);border:1px solid var(--border);border-radius:20px;overflow:hidden;max-width:800px}
+  .chat-header{background:var(--surface2);padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1rem;border-bottom:1px solid var(--border)}
+  .ai-avatar{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+  .ai-name{font-weight:700;font-size:.95rem}
+  .ai-status{font-size:.75rem;color:var(--accent3);display:flex;align-items:center;gap:.35rem}
+  .status-dot{width:6px;height:6px;background:var(--accent3);border-radius:50%}
+  .chat-messages{height:360px;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
+  .msg{max-width:80%;display:flex;flex-direction:column;gap:.35rem}
+  .msg.user{align-self:flex-end;align-items:flex-end}
+  .msg.ai{align-self:flex-start}
+  .msg-bubble{padding:.85rem 1.1rem;border-radius:14px;font-size:.9rem;line-height:1.6}
+  .msg.user .msg-bubble{background:var(--accent);color:#000;border-bottom-right-radius:4px}
+  .msg.ai .msg-bubble{background:var(--surface2);border-bottom-left-radius:4px}
+  .msg-time{font-size:.7rem;color:var(--muted)}
+  .chat-input-row{display:flex;gap:.75rem;padding:1rem 1.5rem;border-top:1px solid var(--border);background:var(--surface2)}
+  .chat-input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;padding:.7rem 1rem;outline:none;transition:border-color .2s}
+  .chat-input:focus{border-color:var(--accent)}
+  .send-btn{background:var(--accent);color:#000;border:none;border-radius:10px;width:42px;height:42px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .2s}
+  .send-btn:hover{opacity:.85}
+  .quick-prompts{display:flex;gap:.5rem;flex-wrap:wrap;padding:.75rem 1.5rem;border-top:1px solid var(--border)}
+  .qp{background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:.3rem .85rem;font-size:.78rem;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap}
+  .qp:hover{border-color:var(--accent);color:var(--accent)}
+  .typing{display:flex;gap:.3rem;align-items:center;padding:.85rem 1.1rem;background:var(--surface2);border-radius:14px;border-bottom-left-radius:4px;width:fit-content}
+  .typing span{width:7px;height:7px;background:var(--muted);border-radius:50%;animation:bounce .9s ease-in-out infinite}
+  .typing span:nth-child(2){animation-delay:.15s}
+  .typing span:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+  /* ── BUDGET ── */
+  .budget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;margin-top:2rem}
+  .budget-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem}
+  .budget-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+  .budget-cat{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:.95rem}
+  .budget-pct{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800}
+  .budget-bar-bg{background:var(--border);border-radius:100px;height:8px;overflow:hidden;margin-bottom:.75rem}
+  .budget-bar{height:100%;border-radius:100px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+  .budget-foot{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+
+  /* ── INSIGHTS ── */
+  .insights-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-top:2.5rem}
+  .insight-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.75rem;position:relative;overflow:hidden}
+  .insight-card::after{content:'';position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;opacity:.06}
+  .insight-card.green::after{background:var(--accent3)}
+  .insight-card.blue::after{background:var(--accent)}
+  .insight-card.yellow::after{background:var(--accent4)}
+  .insight-card.red::after{background:var(--danger)}
+  .insight-icon{font-size:1.75rem;margin-bottom:1rem}
+  .insight-card h3{font-size:1rem;margin-bottom:.5rem;font-weight:700}
+  .insight-card p{color:var(--muted);font-size:.87rem;line-height:1.6}
+  .insight-val{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin-top:.75rem}
+  .insight-val.green{color:var(--accent3)}
+  .insight-val.blue{color:var(--accent)}
+  .insight-val.yellow{color:var(--accent4)}
+  .insight-val.red{color:var(--danger)}
+
+  /* ── HOW IT WORKS ── */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2rem;margin-top:3rem;position:relative}
+  .step{text-align:center;position:relative}
+  .step-num{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;color:#000;margin:0 auto 1.25rem}
+  .step h3{font-size:1.05rem;margin-bottom:.6rem;font-weight:700}
+  .step p{color:var(--muted);font-size:.87rem;line-height:1.6}
+  .step-tags{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:1rem}
+  .step-tag{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.2);border-radius:100px;padding:.25rem .7rem;font-size:.72rem;color:var(--accent)}
+
+  /* ── TECH STACK ── */
+  .tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-top:2.5rem}
+  .tech-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;text-align:center;transition:all .3s}
+  .tech-item:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .tech-icon{font-size:2rem;margin-bottom:.6rem}
+  .tech-name{font-size:.8rem;font-weight:700;color:var(--text)}
+  .tech-desc{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+
+  /* ── GOALS ── */
+  .goals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;margin-top:2.5rem}
+  .goal-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem}
+  .goal-top{display:flex;justify-content:space-between;margin-bottom:1rem}
+  .goal-icon{font-size:1.5rem}
+  .goal-status{font-size:.75rem;font-weight:600;padding:.25rem .6rem;border-radius:100px}
+  .goal-status.active{background:rgba(16,185,129,.15);color:var(--accent3)}
+  .goal-status.near{background:rgba(245,158,11,.15);color:var(--accent4)}
+  .goal-name{font-weight:700;margin-bottom:.25rem}
+  .goal-sub{font-size:.8rem;color:var(--muted);margin-bottom:1rem}
+  .goal-bar-bg{background:var(--border);border-radius:100px;height:8px;overflow:hidden;margin-bottom:.5rem}
+  .goal-bar{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .goal-foot{display:flex;justify-content:space-between;font-size:.8rem}
+  .goal-curr{color:var(--accent);font-weight:700}
+  .goal-total{color:var(--muted)}
+  .add-goal-btn{background:transparent;border:1px dashed var(--border);border-radius:16px;padding:1.5rem;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.9rem;text-align:center;transition:all .2s;width:100%}
+  .add-goal-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* ── NOTIFICATIONS ── */
+  .notif-list{display:flex;flex-direction:column;gap:1rem;margin-top:2rem;max-width:680px}
+  .notif{display:flex;align-items:flex-start;gap:1rem;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;border-left:3px solid transparent}
+  .notif.warn{border-left-color:var(--accent4)}
+  .notif.info{border-left-color:var(--accent)}
+  .notif.success{border-left-color:var(--accent3)}
+  .notif.danger{border-left-color:var(--danger)}
+  .notif-icon{font-size:1.3rem;flex-shrink:0}
+  .notif-body h4{font-size:.9rem;font-weight:700;margin-bottom:.25rem}
+  .notif-body p{font-size:.82rem;color:var(--muted);line-height:1.5}
+  .notif-time{font-size:.72rem;color:var(--muted);margin-top:.4rem}
+
+  /* ── FOOTER ── */
+  footer{background:var(--surface);border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--muted);font-size:.85rem}
+  footer strong{color:var(--accent)}
+
+  /* ── TOAST ── */
+  .toast{position:fixed;bottom:2rem;right:2rem;background:var(--surface2);border:1px solid var(--accent);border-radius:12px;padding:1rem 1.5rem;font-size:.9rem;z-index:999;transform:translateY(100px);opacity:0;transition:all .4s;max-width:320px}
+  .toast.show{transform:translateY(0);opacity:1}
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-track{background:var(--surface)}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:768px){
+    .nav-links{display:none}
+    .hero-stats{gap:1.5rem}
+    .form-row{grid-template-columns:1fr}
+    .kpi-grid{grid-template-columns:1fr 1fr}
+    .tab-bar{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo">Smart<span>Expense</span> ✦</div>
+    <ul class="nav-links">
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#add">Add Expense</a></li>
+      <li><a href="#ai">AI Advisor</a></li>
+      <li><a href="#goals">Goals</a></li>
+      <li><a href="#insights">Insights</a></li>
+    </ul>
+    <button class="nav-cta" onclick="scrollToSection('add')">+ Add Expense</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="grid-pattern"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="badge-dot"></span> AI-Powered Finance Intelligence</div>
+    <h1>Turn Every Rupee into a<br><span class="hi">Smart Decision</span></h1>
+    <p>Smart Expense Analyzer categorizes your UPI & Paytm transactions automatically, spots savings opportunities, and gives you AI-driven insights — all in real time.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="scrollToSection('dashboard')">View Dashboard →</button>
+      <button class="btn-ghost" onclick="scrollToSection('ai')">Ask AI Advisor</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">95%+</div><div class="stat-label">Categorization Accuracy</div></div>
+      <div class="stat-item"><div class="stat-num">₹1,000</div><div class="stat-label">Avg. Monthly Savings</div></div>
+      <div class="stat-item"><div class="stat-num">&lt;100ms</div><div class="stat-label">AI Response Time</div></div>
+      <div class="stat-item"><div class="stat-num">450M+</div><div class="stat-label">User Base Potential</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="container">
+    <div class="section-tag">The Problem</div>
+    <h2 class="section-title">The Invisible Spending Crisis</h2>
+    <p class="section-sub">400M+ monthly Paytm transactions — yet less than 15% of users track where their money actually goes.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="problem-icon">👁️</div>
+        <h3>No Visibility</h3>
+        <p>Digital payment users lack awareness of where their money goes. Transactions happen invisibly.</p>
+        <span class="big-stat">&lt;15%</span>
+        <small style="color:var(--muted);font-size:.8rem">Users tracking expenses</small>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">💸</div>
+        <h3>Overspending</h3>
+        <p>Without tracking, users consistently exceed budgets and accumulate unnecessary debt.</p>
+        <span class="big-stat">400M+</span>
+        <small style="color:var(--muted);font-size:.8rem">Paytm monthly transactions</small>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">📉</div>
+        <h3>Poor Planning</h3>
+        <p>No historical data analysis means no ability to forecast or plan future expenses effectively.</p>
+        <span class="big-stat" style="color:var(--danger)">0</span>
+        <small style="color:var(--muted);font-size:.8rem">Actionable insights delivered</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section style="background:var(--surface)" id="how">
+  <div class="container">
+    <div class="section-tag">Workflow</div>
+    <h2 class="section-title">Three Steps to Financial Clarity</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Connect & Import</h3>
+        <p>Link your UPI, Paytm, cards and bank accounts. We securely import transaction data instantly.</p>
+        <div class="step-tags"><span class="step-tag">UPI</span><span class="step-tag">Paytm</span><span class="step-tag">Cards</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>AI Processing</h3>
+        <p>Our hybrid ML engine classifies every transaction in &lt;100ms, detecting patterns and anomalies.</p>
+        <div class="step-tags"><span class="step-tag">NLP</span><span class="step-tag">Pattern Matching</span><span class="step-tag">Anomaly Detection</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Actionable Insights</h3>
+        <p>Interactive dashboards with trends, savings opportunities, and personalized recommendations.</p>
+        <div class="step-tags"><span class="step-tag">Dashboard</span><span class="step-tag">Alerts</span><span class="step-tag">Reports</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="dashboard-section" id="dashboard">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem">
+      <div>
+        <div class="section-tag">Live Dashboard</div>
+        <h2 class="section-title" style="margin-bottom:0">Your Financial Overview</h2>
+      </div>
+      <div class="tab-bar">
+        <button class="tab active" onclick="switchTab(this,'week')">Week</button>
+        <button class="tab" onclick="switchTab(this,'month')">Month</button>
+        <button class="tab" onclick="switchTab(this,'year')">Year</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid" style="margin-bottom:1.5rem;grid-template-columns:repeat(4,1fr)" id="kpiRow">
+      <div class="kpi"><div class="kpi-label">Total Spent</div><div class="kpi-val" style="color:var(--danger)">₹24,850</div><div class="kpi-change down">↑ 8.2% vs last month</div></div>
+      <div class="kpi"><div class="kpi-label">Total Saved</div><div class="kpi-val" style="color:var(--accent3)">₹6,200</div><div class="kpi-change up">↑ 12.4% vs last month</div></div>
+      <div class="kpi"><div class="kpi-label">Transactions</div><div class="kpi-val" style="color:var(--accent)">147</div><div class="kpi-change up">This month</div></div>
+      <div class="kpi"><div class="kpi-label">Budget Left</div><div class="kpi-val" style="color:var(--accent4)">₹5,150</div><div class="kpi-change down">17% remaining</div></div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div>
+        <div class="chart-card" style="margin-bottom:1.5rem">
+          <h3>📊 Spending by Category</h3>
+          <canvas id="barChart" height="180"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>📈 Monthly Trend</h3>
+          <canvas id="lineChart" height="160"></canvas>
+        </div>
+      </div>
+      <div>
+        <div class="chart-card" style="margin-bottom:1.5rem">
+          <h3>🥧 Category Split</h3>
+          <canvas id="donutChart" height="220"></canvas>
+        </div>
+        <div class="transaction-list">
+          <h3 style="margin-bottom:1rem;font-size:1rem">🔄 Recent Transactions</h3>
+          <div id="txnList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADD EXPENSE -->
+<section class="add-section" id="add">
+  <div class="container">
+    <div class="section-tag">Add Transaction</div>
+    <h2 class="section-title">Log Your Expense</h2>
+    <p class="section-sub" style="margin-bottom:2rem">Add a transaction and our AI will auto-categorize it and update your insights instantly.</p>
+    <div class="add-card">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="expDesc" placeholder="e.g. Swiggy order, Ola ride…">
+        </div>
+        <div class="form-group">
+          <label>Amount (₹)</label>
+          <input type="number" id="expAmt" placeholder="0.00" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select id="expCat">
+            <option value="">Auto-detect (AI)</option>
+            <option value="Food">🍔 Food & Dining</option>
+            <option value="Travel">🚗 Travel</option>
+            <option value="Shopping">🛍️ Shopping</option>
+            <option value="Bills">💡 Bills & Utilities</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Health">🏥 Health</option>
+            <option value="Savings">💰 Savings</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="expMethod">
+            <option>UPI</option>
+            <option>Paytm</option>
+            <option>Credit Card</option>
+            <option>Debit Card</option>
+            <option>Cash</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="expDate">
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select id="expType">
+            <option value="debit">Expense (Debit)</option>
+            <option value="credit">Income (Credit)</option>
+          </select>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addExpense()">✦ Add & Analyze</button>
+      <div id="aiCatResult" style="margin-top:1rem;display:none;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.2);border-radius:10px;padding:1rem;font-size:.87rem;color:var(--accent)"></div>
+    </div>
+  </div>
+</section>
+
+<!-- AI ADVISOR -->
+<section class="ai-section" id="ai">
+  <div class="container">
+    <div class="section-tag">AI Advisor</div>
+    <h2 class="section-title">Your Personal Finance AI</h2>
+    <p class="section-sub" style="margin-bottom:2rem">Ask anything about your spending, savings, budgets, or get personalized financial recommendations powered by Claude AI.</p>
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="ai-avatar">🤖</div>
+        <div>
+          <div class="ai-name">Artha AI</div>
+          <div class="ai-status"><span class="status-dot"></span> Online · Ready to help</div>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai">
+          <div class="msg-bubble">👋 Hello! I'm Artha, your AI-powered financial advisor. I can help you analyze your spending, find savings opportunities, set budgets, and give personalized recommendations based on your financial habits. What would you like to know?</div>
+          <div class="msg-time">Just now</div>
+        </div>
+      </div>
+      <div class="quick-prompts" id="quickPrompts">
+        <span class="qp" onclick="sendQuickPrompt(this)">Where am I overspending?</span>
+        <span class="qp" onclick="sendQuickPrompt(this)">How can I save ₹5,000/month?</span>
+        <span class="qp" onclick="sendQuickPrompt(this)">Analyze my food expenses</span>
+        <span class="qp" onclick="sendQuickPrompt(this)">Best budget for my income</span>
+        <span class="qp" onclick="sendQuickPrompt(this)">Unusual spending this month</span>
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chatInput" placeholder="Ask about your finances…" onkeydown="if(event.key==='Enter')sendMessage()">
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUDGET TRACKER -->
+<section id="budget">
+  <div class="container">
+    <div class="section-tag">Budget Tracker</div>
+    <h2 class="section-title">Monthly Budget Health</h2>
+    <p class="section-sub">Set limits and track in real time. AI alerts you before you overspend.</p>
+    <div class="budget-grid" id="budgetGrid"></div>
+  </div>
+</section>
+
+<!-- GOALS -->
+<section style="background:var(--surface)" id="goals">
+  <div class="container">
+    <div class="section-tag">Savings Goals</div>
+    <h2 class="section-title">Track Your Financial Goals</h2>
+    <p class="section-sub">Set targets, track progress, and get AI-powered milestones to reach them faster.</p>
+    <div class="goals-grid" id="goalsGrid"></div>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section id="insights">
+  <div class="container">
+    <div class="section-tag">Smart Insights</div>
+    <h2 class="section-title">AI-Detected Patterns</h2>
+    <p class="section-sub">Our ML engine continuously scans your data for opportunities and anomalies.</p>
+    <div class="insights-grid" id="insightsGrid"></div>
+  </div>
+</section>
+
+<!-- SMART ALERTS -->
+<section style="background:var(--surface)" id="alerts">
+  <div class="container">
+    <div class="section-tag">Smart Alerts</div>
+    <h2 class="section-title">Proactive Notifications</h2>
+    <p class="section-sub">AI watches your spending 24/7 and sends you real-time alerts.</p>
+    <div class="notif-list" id="notifList"></div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="tech">
+  <div class="container">
+    <div class="section-tag">Technology</div>
+    <h2 class="section-title">AI That Understands Your Spending</h2>
+    <p class="section-sub">Hybrid ML + rule-based engine with 95%+ accuracy, &lt;100ms response, and bank-grade security.</p>
+    <div class="tech-grid">
+      <div class="tech-item"><div class="tech-icon">🧠</div><div class="tech-name">NLP Engine</div><div class="tech-desc">Merchant classification</div></div>
+      <div class="tech-item"><div class="tech-icon">🔍</div><div class="tech-name">Pattern Matching</div><div class="tech-desc">Regex + ML hybrid</div></div>
+      <div class="tech-item"><div class="tech-icon">📡</div><div class="tech-name">Anomaly Detection</div><div class="tech-desc">Unusual spend flags</div></div>
+      <div class="tech-item"><div class="tech-icon">⏱️</div><div class="tech-name">Time Series</div><div class="tech-desc">Spending forecasting</div></div>
+      <div class="tech-item"><div class="tech-icon">👥</div><div class="tech-name">User Profiling</div><div class="tech-desc">Demographic insights</div></div>
+      <div class="tech-item"><div class="tech-icon">🔒</div><div class="tech-name">Bank-Grade Encryption</div><div class="tech-desc">Zero data selling</div></div>
+      <div class="tech-item"><div class="tech-icon">🎯</div><div class="tech-name">Recommendation Engine</div><div class="tech-desc">Personalized tips</div></div>
+      <div class="tech-item"><div class="tech-icon">⚡</div><div class="tech-name">Real-time Processing</div><div class="tech-desc">&lt;100ms response</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>✦ <strong>Smart Expense Analyzer</strong> · AI-Powered Personal Finance · Delhi Zonals 2.0 2026</p>
+  <p style="margin-top:.5rem">Democratizing financial intelligence for every Indian 🇮🇳</p>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA STORE ───
+const db = {
+  transactions: [
+    {id:1,desc:'Swiggy Order',cat:'Food',amt:450,method:'UPI',type:'debit',date:'2026-04-05'},
+    {id:2,desc:'Ola Ride',cat:'Travel',amt:180,method:'Paytm',type:'debit',date:'2026-04-05'},
+    {id:3,desc:'Amazon Shopping',cat:'Shopping',amt:1299,method:'Credit Card',type:'debit',date:'2026-04-04'},
+    {id:4,desc:'Salary Credit',cat:'Income',amt:45000,method:'Bank',type:'credit',date:'2026-04-01'},
+    {id:5,desc:'Electricity Bill',cat:'Bills',amt:850,method:'UPI',type:'debit',date:'2026-04-03'},
+    {id:6,desc:'Netflix',cat:'Entertainment',amt:199,method:'Credit Card',type:'debit',date:'2026-04-02'},
+    {id:7,desc:'Zomato',cat:'Food',amt:320,method:'Paytm',type:'debit',date:'2026-04-04'},
+    {id:8,desc:'Uber',cat:'Travel',amt:220,method:'UPI',type:'debit',date:'2026-04-03'},
+    {id:9,desc:'Gym Membership',cat:'Health',amt:1500,method:'UPI',type:'debit',date:'2026-04-01'},
+    {id:10,desc:'Grocery - BigBasket',cat:'Food',amt:2100,method:'UPI',type:'debit',date:'2026-04-02'},
+  ],
+  budgets:{Food:{limit:8000,spent:2870},Travel:{limit:3000,spent:2100},Shopping:{limit:5000,spent:1299},Bills:{limit:4000,spent:850},Entertainment:{limit:1500,spent:199},Health:{limit:2000,spent:1500}},
+  goals:[
+    {name:'Emergency Fund',icon:'🛡️',target:50000,current:28500,status:'active'},
+    {name:'Goa Trip',icon:'✈️',target:15000,current:12800,status:'near'},
+    {name:'New Laptop',icon:'💻',target:80000,current:35000,status:'active'},
+    {name:'Investment Fund',icon:'📈',target:100000,current:18000,status:'active'},
+  ],
+  nextId:11
+};
+
+const catColors={Food:'#f59e0b',Travel:'#3b82f6',Shopping:'#8b5cf6',Bills:'#ef4444',Entertainment:'#ec4899',Health:'#10b981',Income:'#00e5ff',Savings:'#06b6d4'};
+const catIcons={Food:'🍔',Travel:'🚗',Shopping:'🛍️',Bills:'💡',Entertainment:'🎬',Health:'🏥',Income:'💰',Savings:'💰'};
+
+// ─── CHARTS ───
+let barChart, lineChart, donutChart;
+
+function initCharts(){
+  const cats=['Food','Travel','Shopping','Bills','Entertainment','Health'];
+  const monthData=[18200,22400,19800,24100,21500,24850];
+  const weekData=[5200,6800,4900,7100];
+
+  // Bar Chart
+  barChart=new Chart(document.getElementById('barChart'),{
+    type:'bar',
+    data:{labels:cats,datasets:[{label:'Spent (₹)',data:[2870,2100,1299,850,199,1500],backgroundColor:cats.map(c=>catColors[c]+'cc'),borderColor:cats.map(c=>catColors[c]),borderWidth:1.5,borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1e2d45'},ticks:{color:'#64748b',font:{family:'DM Sans'}}},y:{grid:{color:'#1e2d45'},ticks:{color:'#64748b',font:{family:'DM Sans'},callback:v=>'₹'+v}}}}
+  });
+
+  // Line Chart
+  lineChart=new Chart(document.getElementById('lineChart'),{
+    type:'line',
+    data:{labels:['Nov','Dec','Jan','Feb','Mar','Apr'],datasets:[{label:'Spending',data:monthData,borderColor:'#00e5ff',backgroundColor:'rgba(0,229,255,0.07)',tension:.4,fill:true,pointBackgroundColor:'#00e5ff',pointRadius:4},{label:'Savings',data:[4500,5200,3800,6100,5800,6200],borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.05)',tension:.4,fill:true,pointBackgroundColor:'#10b981',pointRadius:4}]},
+    options:{responsive:true,plugins:{legend:{labels:{color:'#64748b',font:{family:'DM Sans'},boxWidth:12}}},scales:{x:{grid:{color:'#1e2d45'},ticks:{color:'#64748b',font:{family:'DM Sans'}}},y:{grid:{color:'#1e2d45'},ticks:{color:'#64748b',font:{family:'DM Sans'},callback:v=>'₹'+v}}}}
+  });
+
+  // Donut
+  donutChart=new Chart(document.getElementById('donutChart'),{
+    type:'doughnut',
+    data:{labels:cats,datasets:[{data:[2870,2100,1299,850,199,1500],backgroundColor:cats.map(c=>catColors[c]+'cc'),borderColor:'#111827',borderWidth:2}]},
+    options:{responsive:true,cutout:'68%',plugins:{legend:{position:'bottom',labels:{color:'#64748b',font:{family:'DM Sans',size:11},boxWidth:10,padding:8}}}}
+  });
+}
+
+// ─── TRANSACTIONS ───
+function renderTransactions(){
+  const list=document.getElementById('txnList');
+  list.innerHTML='';
+  [...db.transactions].slice(0,8).reverse().forEach(t=>{
+    const color=catColors[t.cat]||'#64748b';
+    list.innerHTML+=`
+      <div class="txn-item">
+        <div class="txn-icon" style="background:${color}22;color:${color}">${catIcons[t.cat]||'💳'}</div>
+        <div class="txn-info">
+          <div class="txn-name">${t.desc}</div>
+          <div class="txn-cat">${t.method} · ${t.date}</div>
+          <span class="cat-badge" style="background:${color}22;color:${color}">${t.cat}</span>
+        </div>
+        <div class="txn-amt ${t.type}">${t.type==='credit'?'+':'-'}₹${t.amt.toLocaleString()}</div>
+      </div>`;
+  });
+}
+
+// ─── BUDGET ───
+function renderBudgets(){
+  const grid=document.getElementById('budgetGrid');
+  grid.innerHTML='';
+  Object.entries(db.budgets).forEach(([cat,b])=>{
+    const pct=Math.min(Math.round(b.spent/b.limit*100),100);
+    const color=pct>85?'var(--danger)':pct>65?'var(--accent4)':'var(--accent3)';
+    const icon=catIcons[cat]||'💳';
+    grid.innerHTML+=`
+      <div class="budget-card">
+        <div class="budget-top">
+          <div class="budget-cat"><span>${icon}</span>${cat}</div>
+          <div class="budget-pct" style="color:${color}">${pct}%</div>
+        </div>
+        <div class="budget-bar-bg"><div class="budget-bar" style="width:${pct}%;background:${color}"></div></div>
+        <div class="budget-foot"><span>₹${b.spent.toLocaleString()} used</span><span>₹${b.limit.toLocaleString()} limit</span></div>
+      </div>`;
+  });
+}
+
+// ─── GOALS ───
+function renderGoals(){
+  const grid=document.getElementById('goalsGrid');
+  grid.innerHTML='';
+  db.goals.forEach(g=>{
+    const pct=Math.round(g.current/g.target*100);
+    const statusLabel=g.status==='near'?'Almost There!':'On Track';
+    grid.innerHTML+=`
+      <div class="goal-card">
+        <div class="goal-top">
+          <div class="goal-icon">${g.icon}</div>
+          <span class="goal-status ${g.status}">${statusLabel}</span>
+        </div>
+        <div class="goal-name">${g.name}</div>
+        <div class="goal-sub">${pct}% achieved · ₹${(g.target-g.current).toLocaleString()} to go</div>
+        <div class="goal-bar-bg"><div class="goal-bar" style="width:${pct}%"></div></div>
+        <div class="goal-foot"><span class="goal-curr">₹${g.current.toLocaleString()}</span><span class="goal-total">₹${g.target.toLocaleString()}</span></div>
+      </div>`;
+  });
+  grid.innerHTML+=`<button class="add-goal-btn" onclick="addGoal()">+ Add New Goal</button>`;
+}
+
+// ─── INSIGHTS ───
+function renderInsights(){
+  const insights=[
+    {icon:'🍔',title:'Food Spending Alert',desc:'You spent 30% on food this month. Reducing by just 10% could save you ₹1,000/month — that\'s ₹12,000/year!',val:'₹2,870',color:'yellow'},
+    {icon:'✈️',title:'Travel Optimization',desc:'Your Ola/Uber spend is 70% of your travel budget. Consider metro or carpooling — save up to ₹800/month.',val:'₹2,100',color:'blue'},
+    {icon:'🔄',title:'Recurring Subscriptions',desc:'We detected 3 recurring payments totaling ₹698/month. Review if all are still needed.',val:'₹698/mo',color:'red'},
+    {icon:'💡',title:'Savings Opportunity',desc:'Your income-to-expense ratio improved 12.4% this month. Great momentum — keep it up!',val:'+12.4%',color:'green'},
+    {icon:'🔔',title:'Unusual Activity',desc:'An Amazon purchase of ₹1,299 is 3x higher than your usual shopping average. Flagged for review.',val:'₹1,299',color:'yellow'},
+    {icon:'📈',title:'On Track for Goal',desc:'At your current savings rate, you\'ll hit your Emergency Fund goal in ~3 months.',val:'3 months',color:'green'},
+  ];
+  const grid=document.getElementById('insightsGrid');
+  grid.innerHTML='';
+  insights.forEach(i=>{
+    grid.innerHTML+=`
+      <div class="insight-card ${i.color}">
+        <div class="insight-icon">${i.icon}</div>
+        <h3>${i.title}</h3>
+        <p>${i.desc}</p>
+        <div class="insight-val ${i.color}">${i.val}</div>
+      </div>`;
+  });
+}
+
+// ─── ALERTS ───
+function renderAlerts(){
+  const alerts=[
+    {type:'warn',icon:'⚠️',title:'Budget Warning — Travel',msg:'You\'ve used 70% of your travel budget with 10 days remaining this month.',time:'2 hours ago'},
+    {type:'danger',icon:'🚨',title:'Unusual Transaction Detected',msg:'₹1,299 Amazon purchase is significantly above your shopping average. Is this you?',time:'Yesterday'},
+    {type:'info',icon:'💡',title:'AI Tip: Weekend Spending',msg:'Your spending spikes 40% on weekends. Planning meals ahead could save ₹800/month.',time:'2 days ago'},
+    {type:'success',icon:'🎉',title:'Goal Milestone Reached!',msg:'You\'ve saved 85% of your Goa Trip goal. ₹2,200 more and you\'re there!',time:'3 days ago'},
+  ];
+  const list=document.getElementById('notifList');
+  list.innerHTML='';
+  alerts.forEach(a=>{
+    list.innerHTML+=`
+      <div class="notif ${a.type}">
+        <div class="notif-icon">${a.icon}</div>
+        <div class="notif-body">
+          <h4>${a.title}</h4>
+          <p>${a.msg}</p>
+          <div class="notif-time">${a.time}</div>
+        </div>
+      </div>`;
+  });
+}
+
+// ─── ADD EXPENSE ───
+async function addExpense(){
+  const desc=document.getElementById('expDesc').value.trim();
+  const amt=parseFloat(document.getElementById('expAmt').value);
+  const cat=document.getElementById('expCat').value;
+  const method=document.getElementById('expMethod').value;
+  const date=document.getElementById('expDate').value||new Date().toISOString().split('T')[0];
+  const type=document.getElementById('expType').value;
+  if(!desc||!amt){showToast('⚠️ Please fill description and amount');return;}
+
+  const resultDiv=document.getElementById('aiCatResult');
+  resultDiv.style.display='block';
+  resultDiv.textContent='🧠 AI is categorizing your transaction…';
+
+  let finalCat=cat;
+  if(!cat){
+    // Use Claude API for auto-categorization
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:200,messages:[{role:'user',content:`Categorize this Indian expense transaction into exactly ONE of these categories: Food, Travel, Shopping, Bills, Entertainment, Health, Savings, Income.
+
+Transaction: "${desc}" Amount: ₹${amt}
+
+Reply with ONLY a JSON object: {"category":"<cat>","reason":"<one sentence reason>","emoji":"<relevant emoji>"}`}]})});
+      const data=await res.json();
+      const text=data.content[0].text;
+      const parsed=JSON.parse(text.replace(/```json|```/g,'').trim());
+      finalCat=parsed.category;
+      resultDiv.innerHTML=`${parsed.emoji} <strong>AI Categorized as: ${parsed.category}</strong><br>${parsed.reason}`;
+    }catch(e){
+      finalCat='Shopping';
+      resultDiv.textContent='✦ Auto-categorized as: Shopping (AI unavailable)';
+    }
+  } else {
+    resultDiv.innerHTML=`✅ <strong>Category set to: ${cat}</strong> · Transaction logged successfully.`;
+  }
+
+  const txn={id:db.nextId++,desc,cat:finalCat,amt,method,type,date};
+  await fetch("http://localhost:5000/add-expense", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    desc: desc,
+    amt: amt,
+    cat: finalCat,
+    method: method,
+    type: type,
+    date: date
+  })
+});
+  if(db.budgets[finalCat]&&type==='debit') db.budgets[finalCat].spent+=amt;
+
+  renderTransactions();
+  renderBudgets();
+  updateCharts();
+  showToast(`✦ ${desc} added as ${finalCat}`);
+
+  document.getElementById('expDesc').value='';
+  document.getElementById('expAmt').value='';
+}
+
+function updateCharts(){
+  const cats=['Food','Travel','Shopping','Bills','Entertainment','Health'];
+  barChart.data.datasets[0].data=cats.map(c=>db.budgets[c]?db.budgets[c].spent:0);
+  barChart.update();
+  donutChart.data.datasets[0].data=cats.map(c=>db.budgets[c]?db.budgets[c].spent:0);
+  donutChart.update();
+}
+
+// ─── AI CHAT ───
+let chatHistory=[];
+
+async function sendMessage(){
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();
+  if(!text)return;
+  input.value='';
+  appendMsg('user',text);
+  showTyping();
+
+  // Build context from db
+  const spendSummary=Object.entries(db.budgets).map(([cat,b])=>`${cat}: ₹${b.spent} of ₹${b.limit} budget`).join(', ');
+  const goalSummary=db.goals.map(g=>`${g.name}: ₹${g.current}/₹${g.target}`).join(', ');
+  const recentTxns=db.transactions.slice(-5).map(t=>`${t.desc} ₹${t.amt} (${t.cat})`).join(', ');
+
+  chatHistory.push({role:'user',content:text});
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:`You are Artha, an intelligent AI financial advisor for Smart Expense Analyzer, an Indian personal finance app. You help users understand their spending patterns, find savings opportunities, and make better financial decisions.
+
+User's Financial Data:
+- Monthly Spending by Category: ${spendSummary}
+- Total Spent This Month: ₹24,850 | Total Saved: ₹6,200
+- Recent Transactions: ${recentTxns}
+- Savings Goals: ${goalSummary}
+- Primary payment methods: UPI, Paytm
+
+Be concise, warm, and specific. Use Indian context (₹, UPI, Paytm, Indian spending habits). Give actionable advice. Use emojis sparingly. Keep responses under 200 words.`,messages:chatHistory})});
+    const data=await res.json();
+    const reply=data.content[0].text;
+    chatHistory.push({role:'assistant',content:reply});
+    removeTyping();
+    appendMsg('ai',reply);
+  }catch(e){
+    removeTyping();
+    appendMsg('ai','I\'m having trouble connecting right now. Based on your data: you\'ve spent ₹24,850 this month. Your food (₹2,870) and travel (₹2,100) are your top categories. Consider reducing weekend food delivery to save ₹500/month! 💡');
+  }
+}
+
+function sendQuickPrompt(el){
+  document.getElementById('chatInput').value=el.textContent;
+  sendMessage();
+}
+
+function appendMsg(role,text){
+  const box=document.getElementById('chatMessages');
+  const time=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const div=document.createElement('div');
+  div.className=`msg ${role}`;
+  div.innerHTML=`<div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div><div class="msg-time">${time}</div>`;
+  box.appendChild(div);
+  box.scrollTop=box.scrollHeight;
+}
+
+function showTyping(){
+  const box=document.getElementById('chatMessages');
+  const div=document.createElement('div');
+  div.className='msg ai';div.id='typingIndicator';
+  div.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  box.appendChild(div);box.scrollTop=box.scrollHeight;
+}
+function removeTyping(){const t=document.getElementById('typingIndicator');if(t)t.remove();}
+
+// ─── UTILS ───
+function switchTab(el,period){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const data={week:[[1800,900,450,300,120,600],[2100,1200,560,400,200,700]],month:[[2870,2100,1299,850,199,1500],[3200,2400,1800,1100,350,2000]],year:[[32000,24000,15000,10800,2400,18000],[38000,28000,22000,13000,4500,24000]]};
+  barChart.data.datasets[0].data=data[period][0];barChart.update();
+  donutChart.data.datasets[0].data=data[period][0];donutChart.update();
+}
+
+function addGoal(){
+  const name=prompt('Goal name (e.g., New Phone):');
+  if(!name)return;
+  const target=parseFloat(prompt('Target amount (₹):'));
+  if(!target)return;
+  const icons=['🎯','🚀','🎸','🏠','🌟','💎'];
+  db.goals.push({name,icon:icons[Math.floor(Math.random()*icons.length)],target,current:0,status:'active'});
+  renderGoals();
+  showToast(`✦ Goal "${name}" created!`);
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+function scrollToSection(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+
+// ─── INIT ───
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('expDate').valueAsDate=new Date();
+  initCharts();
+  renderTransactions();
+  renderBudgets();
+  renderGoals();
+  renderInsights();
+  renderAlerts();
+
+  // Animate budget bars
+  setTimeout(()=>{
+    document.querySelectorAll('.budget-bar,.goal-bar').forEach(b=>{
+      const w=b.style.width;b.style.width='0';
+      setTimeout(()=>b.style.width=w,50);
+    });
+  },200);
+});
+</script>
+</body>
+</html>
